@@ -10,6 +10,40 @@ interface QuestionCardProps {
   questionNumber: number;
 }
 
+// Helper component to render text with **underlined** markers
+const FormattedText = ({ text, style }: { text: string; style: any }) => {
+  if (!text) return <Text style={style}>{text}</Text>;
+  
+  // Split by ** markers
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  
+  if (parts.length === 1) {
+    return <Text style={style}>{text}</Text>;
+  }
+  
+  return (
+    <Text style={style}>
+      {parts.map((part, index) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          // Remove ** and render as underlined/bold
+          const innerText = part.slice(2, -2);
+          return (
+            <Text 
+              key={index} 
+              style={[
+                { fontWeight: '700', textDecorationLine: 'underline' }
+              ]}
+            >
+              {innerText}
+            </Text>
+          );
+        }
+        return <Text key={index}>{part}</Text>;
+      })}
+    </Text>
+  );
+};
+
 export default function QuestionCard({
   question,
   selectedAnswer,
@@ -63,7 +97,7 @@ export default function QuestionCard({
         </View>
       </View>
 
-      <Text style={styles.questionText}>{question.question_text}</Text>
+      <FormattedText text={question.question_text} style={styles.questionText} />
 
       <View style={styles.optionsContainer}>
         {(['A', 'B', 'C', 'D'] as const).map((key) => (
@@ -88,7 +122,7 @@ export default function QuestionCard({
                 {key}
               </Text>
             </View>
-            <Text style={getOptionTextStyle(key)}>{question.options[key]}</Text>
+            <FormattedText text={question.options[key]} style={getOptionTextStyle(key)} />
           </TouchableOpacity>
         ))}
       </View>
